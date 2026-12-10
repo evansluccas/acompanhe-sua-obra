@@ -1,0 +1,132 @@
+// Tipos, constantes e cálculos da planilha da obra (portados da plataforma original).
+
+export type Status = "nao_fechado" | "fechado" | "pago";
+export type Metodo =
+  | "cartao_credito"
+  | "cartao_debito"
+  | "pix"
+  | "dinheiro"
+  | "boleto"
+  | "transferencia"
+  | "itau"
+  | "nubank"
+  | "outro_cartao";
+export type Modo = "avista" | "entrada" | "parcelado" | "parcela";
+
+export type Pagamento = {
+  id: string;
+  item_id: string;
+  data: string; // AAAA-MM-DD
+  valor: number;
+  metodo: Metodo;
+  modo: Modo;
+  parcelas: number | null;
+  realizado: boolean;
+  observacao: string | null;
+};
+
+export type Item = {
+  id: string;
+  nome: string;
+  especificacao: string | null;
+  categoria: string | null;
+  ambiente: string | null;
+  fornecedor: string | null;
+  quantidade: number;
+  unidade: string | null;
+  preco_unitario: number;
+  status: Status;
+  estimado: boolean;
+  observacoes: string | null;
+  ordem: number;
+};
+
+export const STATUS: Record<Status, { rotulo: string; cor: string; fundo: string }> = {
+  nao_fechado: { rotulo: "Não fechado", cor: "text-slate-600", fundo: "bg-slate-100" },
+  fechado: { rotulo: "Fechado, não pago", cor: "text-amber-700", fundo: "bg-amber-100" },
+  pago: { rotulo: "Pago", cor: "text-emerald-700", fundo: "bg-emerald-100" },
+};
+export const ORDEM_STATUS: Status[] = ["nao_fechado", "fechado", "pago"];
+
+export const METODOS: { valor: Metodo; rotulo: string }[] = [
+  { valor: "pix", rotulo: "Pix" },
+  { valor: "cartao_credito", rotulo: "Cartão de crédito" },
+  { valor: "cartao_debito", rotulo: "Cartão de débito" },
+  { valor: "dinheiro", rotulo: "Dinheiro" },
+  { valor: "boleto", rotulo: "Boleto" },
+  { valor: "transferencia", rotulo: "Transferência" },
+];
+export const rotuloMetodo = (m: Metodo) =>
+  METODOS.find((x) => x.valor === m)?.rotulo ??
+  ({ itau: "Cartão Itaú", nubank: "Cartão Nubank", outro_cartao: "Cartão" } as Record<string, string>)[m] ??
+  m;
+
+export const CATEGORIAS = [
+  "Mão de obra",
+  "Marcenaria",
+  "Pisos e revestimentos",
+  "Marmoraria",
+  "Louças e metais",
+  "Iluminação",
+  "Elétrica",
+  "Hidráulica",
+  "Pintura",
+  "Gesso e forro",
+  "Vidros e box",
+  "Ar-condicionado",
+  "Cortinas e tecidos",
+  "Portas e ferragens",
+  "Materiais básicos",
+  "Eletrodomésticos",
+  "Serviços e outros",
+];
+export const AMBIENTES = ["Geral", "Sala", "Cozinha", "Quarto", "Suíte", "Banheiro", "Lavabo", "Área de serviço", "Varanda"];
+export const UNIDADES = ["un", "m²", "m", "vb", "cx", "rolo", "lata", "kg"];
+
+export const r2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+export const totalDo = (it: Item) => r2(Number(it.quantidade) * Number(it.preco_unitario));
+
+export function pagoDo(it: Item, pags: Pagamento[]) {
+  const feito = r2(pags.filter((p) => p.realizado).reduce((s, p) => s + Number(p.valor), 0));
+  return it.status === "pago" ? Math.max(totalDo(it), feito) : feito;
+}
+export const faltaDo = (it: Item, pags: Pagamento[]) => Math.max(0, r2(totalDo(it) - pagoDo(it, pags)));
+export const agendadoDo = (pags: Pagamento[]) =>
+  r2(pags.filter((p) => !p.realizado).reduce((s, p) => s + Number(p.valor), 0));
+
+const fBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+export const brl = (v: number) => fBRL.format(v || 0);
+export const brlCurto = (v: number) => {
+  const a = Math.abs(v);
+  if (a >= 1e6) return `R$ ${(v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi`;
+  if (a >= 1e4) return `R$ ${(v / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
+  return brl(v);
+};
+export const qtd = (n: number) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+/** Aceita "1.234,56", "1234.56", "R$ 1.234" etc. */
+export function lerNumero(s: string | number): number {
+  if (typeof s === "number") return s;
+  let t = String(s ?? "").replace(/R\$|\s/g, "");
+  if (!t) return 0;
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const n = parseFloat(t);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export const hojeISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+export const dataBR = (iso: string) => {
+  const [a, m, d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+};
+/** Soma meses a uma data AAAA-MM-DD, mantendo o dia (ou o último dia do mês). */
+export function somarMeses(iso: string, n: number) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const alvo = new Date(a, m - 1 + n, 1);
+  const ultimo = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+  alvo.setDate(Math.min(d, ultimo));
+  return `${alvo.getFullYear()}-${String(alvo.getMonth() + 1).padStart(2, "0")}-${String(alvo.getDate()).padStart(2, "0")}`;
+}
