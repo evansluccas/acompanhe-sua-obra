@@ -13,7 +13,7 @@ const SUGESTOES = [
 /** Texto que volta para o modelo: inclui o que foi mudado, para ele lembrar nas próximas mensagens. */
 const paraHistorico = (m: Mensagem) => ({
   role: m.role,
-  content: m.acoes?.length ? `${m.content}\n\n(Feito no app: ${m.acoes.join("; ")})` : m.content,
+  content: m.acoes?.length ? `${m.content}\n\n[registro automático: ${m.acoes.join("; ")}]` : m.content,
 });
 
 export default function Assistente({ aoMudar }: { aoMudar?: () => void }) {
