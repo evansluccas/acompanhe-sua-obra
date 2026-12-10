@@ -8,6 +8,7 @@ import {
   criarUsuario,
   entrarComo,
   hashDoPin,
+  normalizarCelular,
   pinValido,
 } from "@/lib/convites";
 
@@ -17,7 +18,9 @@ export async function criarPin(segredo: string, _: Estado, form: FormData): Prom
   const nome = String(form.get("nome") ?? "").trim().slice(0, 80);
   const pin = String(form.get("pin") ?? "");
   const confirmacao = String(form.get("confirmacao") ?? "");
+  const celular = normalizarCelular(String(form.get("celular") ?? ""));
   if (!nome) return { erro: "Escreva o seu nome." };
+  if (!celular) return { erro: "Confira o celular: DDD e número, por exemplo (11) 98765-4321." };
   if (!pinValido(pin)) return { erro: "O PIN precisa ter 4 números." };
   if (pin !== confirmacao) return { erro: "Os dois PINs não são iguais. Digite de novo." };
 
@@ -26,6 +29,12 @@ export async function criarPin(segredo: string, _: Estado, form: FormData): Prom
   if (convite.pin_hash) return { erro: "Este link já tem um PIN. Recarregue a página." };
 
   const admin = criarClienteAdmin();
+  const { error: erroCelular } = await admin.from("convites").update({ celular }).eq("id", convite.id);
+  if (erroCelular) {
+    return erroCelular.code === "23505"
+      ? { erro: "Este celular já tem outro acesso. Use outro número ou fale com o administrador." }
+      : { erro: "Não conseguimos salvar seu celular. Tente de novo." };
+  }
   let userId = convite.user_id;
   if (!userId) {
     userId = await criarUsuario(convite.id, nome);

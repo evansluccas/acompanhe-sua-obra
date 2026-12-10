@@ -35,7 +35,15 @@ function CampoPin({ nome, rotulo }: { nome: string; rotulo: string }) {
   );
 }
 
-export function FormCriarPin({ segredo, nome }: { segredo: string; nome: string | null }) {
+export function FormCriarPin({
+  segredo,
+  nome,
+  celular,
+}: {
+  segredo: string;
+  nome: string | null;
+  celular: string | null;
+}) {
   const [estado, acao, enviando] = useActionState(criarPin.bind(null, segredo), {});
   return (
     <form action={acao} className="space-y-4">
@@ -43,10 +51,26 @@ export function FormCriarPin({ segredo, nome }: { segredo: string; nome: string 
         <span className="font-medium">Seu nome</span>
         <input name="nome" defaultValue={nome ?? ""} className={campo} required />
       </label>
+      <label className="block space-y-2">
+        <span className="font-medium">Celular com DDD</span>
+        <input
+          name="celular"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          placeholder="(11) 98765-4321"
+          defaultValue={celular ? celular.slice(2) : ""}
+          className={campo}
+          required
+        />
+        <span className="block text-base text-stone-600">
+          Com o celular e o PIN você também entra direto pelo site, sem este link.
+        </span>
+      </label>
       <CampoPin nome="pin" rotulo="Crie um PIN de 4 números" />
       <CampoPin nome="confirmacao" rotulo="Repita o PIN" />
       <p className="text-stone-600">
-        Guarde este PIN. Você vai usá-lo junto com este link para entrar de novo.
+        Guarde este PIN. Você vai usá-lo para entrar de novo.
       </p>
       <button disabled={enviando} className={botao}>
         {enviando ? "Salvando…" : "Começar"}

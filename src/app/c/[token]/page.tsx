@@ -30,9 +30,9 @@ async function Conteudo({ params }: { params: PageProps<"/c/[token]">["params"] 
     return (
       <>
         <p className="text-center text-stone-600">
-          Bem-vindo! Para começar, confirme seu nome e crie um PIN de 4 números.
+          Bem-vindo! Para começar, confirme seu nome e celular e crie um PIN de 4 números.
         </p>
-        <FormCriarPin segredo={token} nome={convite.nome} />
+        <FormCriarPin segredo={token} nome={convite.nome} celular={convite.celular} />
       </>
     );
   }
