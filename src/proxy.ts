@@ -26,14 +26,14 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const logado = Boolean(data?.claims?.sub);
   const { pathname } = request.nextUrl;
-  const publica = pathname.startsWith("/entrar");
+  const publica = pathname.startsWith("/entrar") || pathname.startsWith("/c/");
 
   if (!logado && !publica && !pathname.startsWith("/api")) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     return NextResponse.redirect(url);
   }
-  if (logado && publica) {
+  if (logado && pathname.startsWith("/entrar")) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);

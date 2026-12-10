@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import Link from "next/link";
+import { ehAdmin } from "@/lib/convites";
 import { sair } from "./actions";
 import Assistente from "./assistente";
 
@@ -27,6 +29,7 @@ async function Painel() {
     supabase.from("payments").select("valor, realizado"),
   ]);
 
+  const souAdmin = await ehAdmin(claims?.claims?.sub);
   const total = (itens ?? []).reduce((s, i) => s + Number(i.quantidade) * Number(i.preco_unitario), 0);
   const pago = (pagamentos ?? []).filter((p) => p.realizado).reduce((s, p) => s + Number(p.valor), 0);
 
@@ -36,12 +39,19 @@ async function Painel() {
         <div>
           <h1 className="text-2xl font-semibold">Acompanhe sua obra</h1>
           <p className="text-stone-600">
-            Olá{perfil?.nome ? `, ${perfil.nome}` : ""}! Você entrou com {String(claims?.claims?.phone ?? "seu celular")}.
+            Olá{perfil?.nome ? `, ${perfil.nome}` : ""}!
           </p>
         </div>
-        <form action={sair}>
-          <button className="rounded-xl border border-stone-300 px-4 py-2">Sair</button>
-        </form>
+        <div className="flex items-center gap-3">
+          {souAdmin && (
+            <Link href="/admin" className="underline">
+              Administração
+            </Link>
+          )}
+          <form action={sair}>
+            <button className="rounded-xl border border-stone-300 px-4 py-2">Sair</button>
+          </form>
+        </div>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-3">
