@@ -76,3 +76,43 @@ export function AcoesConvite({ id }: { id: string }) {
     </div>
   );
 }
+
+const MENSAGEM_GRUPO = `Oi, vizinhos! Estou testando um app gratuito para organizar os gastos da reforma do apartamento: o que vai comprar, quanto já pagou, parcelas e uma lista de compras. Tem um assistente que entende mensagem escrita, falada e até foto de orçamento.
+
+Cada um vê só a própria obra; ninguém mais tem acesso aos seus dados.
+
+Para entrar: abra o link, toque em "Primeira vez", coloque seu nome, celular e crie um PIN de 4 números.
+https://acompanhe-sua-obra.vercel.app/entrar
+
+Está em teste: se algo não funcionar ou tiver uma ideia, use o botão "Conte para nós" no fim da página.`;
+
+/** Convite para o grupo do condomínio no piloto (cadastro aberto, sem link pessoal). */
+export function ConviteGrupo() {
+  const [copiado, setCopiado] = useState(false);
+  return (
+    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+      <h2 className="text-xl font-semibold">Convite para o grupo do condomínio</h2>
+      <p className="whitespace-pre-wrap rounded-xl bg-stone-100 p-3 text-base">{MENSAGEM_GRUPO}</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            navigator.clipboard.writeText(MENSAGEM_GRUPO);
+            setCopiado(true);
+          }}
+          className="rounded-lg border border-emerald-700 px-3 py-2 text-emerald-800"
+        >
+          {copiado ? "Copiado!" : "Copiar mensagem"}
+        </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(MENSAGEM_GRUPO)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-lg bg-emerald-700 px-3 py-2 text-white"
+        >
+          Abrir no WhatsApp
+        </a>
+      </div>
+    </section>
+  );
+}

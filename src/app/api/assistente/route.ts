@@ -5,6 +5,14 @@ import { FERRAMENTAS, executar, hojeSP } from "@/lib/ferramentas";
 
 export const maxDuration = 300;
 
+// Pesquisa de preços: busca na internet feita nos servidores da Anthropic, poucas por mensagem.
+const BUSCA_WEB = {
+  type: "web_search_20260209",
+  name: "web_search",
+  max_uses: 4,
+  user_location: { type: "approximate", country: "BR", region: "São Paulo", city: "São Paulo", timezone: "America/Sao_Paulo" },
+} as const;
+
 type Anexo = { tipo: "imagem" | "pdf"; media_type: string; dados: string; nome?: string };
 type Mensagem = { role: "user" | "assistant"; content: string; anexos?: Anexo[] };
 
@@ -114,7 +122,7 @@ export async function POST(request: Request) {
             fallbacks: "default",
             cache_control: { type: "ephemeral" },
             system: `${INSTRUCOES}\n\nHoje é ${hojeSP()}.`,
-            tools: FERRAMENTAS,
+            tools: [...FERRAMENTAS, BUSCA_WEB],
             messages: conversa,
           });
           stream.on("text", (t) => enviar({ texto: t }));
@@ -137,6 +145,12 @@ export async function POST(request: Request) {
           if (final.stop_reason === "refusal") {
             enviar({ texto: "\n\nDesculpe, não consigo ajudar com esse pedido." });
             break;
+          }
+          for (const b of final.content) {
+            if (b.type === "server_tool_use" && b.name === "web_search") {
+              const q = (b.input as { query?: string })?.query;
+              enviar({ busca: q ? `Pesquisei na internet: ${q}` : "Pesquisei na internet" });
+            }
           }
           if (final.stop_reason === "pause_turn") {
             conversa.push({ role: "assistant", content: final.content });

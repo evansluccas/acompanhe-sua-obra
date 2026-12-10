@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 type Anexo = { tipo: "imagem" | "pdf"; media_type: string; dados: string; nome: string };
-type Mensagem = { role: "user" | "assistant"; content: string; acoes?: string[]; anexos?: Anexo[] };
+type Mensagem = { role: "user" | "assistant"; content: string; acoes?: string[]; buscas?: string[]; anexos?: Anexo[] };
 
 const SUGESTOES = [
   "Quanto já paguei e quanto falta?",
@@ -216,9 +216,10 @@ export default function Assistente({
         resto = linhas.pop() ?? "";
         for (const linha of linhas) {
           if (!linha) continue;
-          const ev = JSON.parse(linha) as { texto?: string; acao?: string; mudou?: boolean };
+          const ev = JSON.parse(linha) as { texto?: string; acao?: string; busca?: string; mudou?: boolean };
           if (ev.texto) resposta = { ...resposta, content: resposta.content + ev.texto };
           if (ev.acao) resposta = { ...resposta, acoes: [...(resposta.acoes ?? []), ev.acao] };
+          if (ev.busca) resposta = { ...resposta, buscas: [...(resposta.buscas ?? []), ev.busca] };
           if (ev.mudou) aoMudar?.();
         }
         mostrar();
@@ -283,8 +284,11 @@ export default function Assistente({
               </div>
             )}
             <p className={`whitespace-pre-wrap rounded-2xl p-4 ${m.role === "user" ? "bg-emerald-50" : "bg-stone-100"}`}>
-              {m.content || (m.acoes?.length ? "" : "…")}
+              {m.content || (m.acoes?.length ? "" : m.buscas?.length ? "Pesquisando…" : "…")}
             </p>
+            {m.buscas && m.buscas.length > 0 && (
+              <p className="mt-2 text-base text-stone-500">🔎 {m.buscas.join(" · ")}</p>
+            )}
             {m.acoes && m.acoes.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {m.acoes.map((a, k) => (

@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import Assistente from "../assistente";
 import BoasVindas, { type Comeco } from "./BoasVindas";
 import ItemDetalhe from "./ItemDetalhe";
 import Kanban from "./Kanban";
 import Painel from "./Painel";
+import Sugestao from "./Sugestao";
 import Tabela from "./Tabela";
 import { useObra } from "./useObra";
 
@@ -59,6 +61,11 @@ export default function App() {
         )}
       </div>
 
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-base">
+        <Link href="/compras" className="text-emerald-800 underline">📝 Lista de compras</Link>
+        <Link href="/memorial" className="text-emerald-800 underline">📄 Memorial descritivo</Link>
+      </div>
+
       {obra.erro && (
         <p role="alert" className="flex justify-between gap-3 rounded-xl bg-red-50 p-4 text-red-800">
           {obra.erro}
@@ -82,6 +89,10 @@ export default function App() {
           pedidoInicial={comeco === "conversa" ? "Quero começar a cadastrar minha obra. Me ajude, uma pergunta de cada vez." : null}
         />
       </div>
+
+      <footer className="pt-4">
+        <Sugestao />
+      </footer>
 
       {aberto && <ItemDetalhe obra={obra} id={aberto} fechar={() => setAberto(null)} />}
     </div>

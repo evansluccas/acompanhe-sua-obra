@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { criarClienteAdmin, criarClienteServidor } from "@/lib/supabase/server";
 import { ehAdmin } from "@/lib/convites";
-import { AcoesConvite, NovoConvite } from "./componentes";
+import { AcoesConvite, ConviteGrupo, NovoConvite } from "./componentes";
 
 export default function Admin() {
   return (
@@ -42,11 +42,31 @@ async function Conteudo() {
       .order("criado_em", { ascending: false }),
     admin.from("ai_usage").select("user_id").gte("criado_em", inicioDoMes.toISOString()),
   ]);
+  const { data: sugestoes } = await admin
+    .from("sugestoes")
+    .select("id, user_id, texto, origem, criado_em")
+    .order("criado_em", { ascending: false })
+    .limit(100);
+  const nomeDe = new Map((convites ?? []).filter((c) => c.user_id).map((c) => [c.user_id as string, c.nome ?? "Sem nome"]));
   const mensagensNoMes = new Map<string, number>();
   for (const u of uso ?? []) mensagensNoMes.set(u.user_id, (mensagensNoMes.get(u.user_id) ?? 0) + 1);
 
   return (
     <>
+      <ConviteGrupo />
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Sugestões e problemas ({(sugestoes ?? []).length})</h2>
+        {(sugestoes ?? []).length === 0 && <p className="text-stone-600">Nenhuma ainda.</p>}
+        {(sugestoes ?? []).map((s) => (
+          <div key={s.id} className="rounded-2xl bg-white p-4 shadow-sm">
+            <p className="whitespace-pre-wrap">{s.texto}</p>
+            <p className="mt-1 text-base text-stone-500">
+              {nomeDe.get(s.user_id) ?? "Morador"} · {new Date(s.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+              {s.origem === "assistente" ? " · pelo assistente" : ""}
+            </p>
+          </div>
+        ))}
+      </section>
       <NovoConvite />
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Moradores ({(convites ?? []).length})</h2>

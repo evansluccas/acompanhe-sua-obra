@@ -91,6 +91,7 @@ const ENTRADAS = {
   apagar_pagamento: z.object({ id: z.string().uuid(), pessoa_confirmou: z.literal(true) }),
   verificar_obra: z.object({}),
   definir_orcamento: z.object({ valor: z.coerce.number().positive().max(1e9).nullable() }),
+  enviar_sugestao: z.object({ texto: z.string().trim().min(1).max(2000) }),
 };
 export type NomeFerramenta = keyof typeof ENTRADAS;
 
@@ -195,6 +196,11 @@ export const FERRAMENTAS: Anthropic.Beta.BetaTool[] = (
       name: "definir_orcamento",
       description: "Define quanto a pessoa pretende gastar na obra inteira (null apaga).",
       input_schema: { type: "object", properties: { valor: { type: ["number", "null"] } }, required: ["valor"] },
+    },
+    {
+      name: "enviar_sugestao",
+      description: "Manda para a equipe do app uma reclamação, problema ou ideia de melhoria que a pessoa contou. Resuma com as palavras dela. Pergunte antes se ela quer que você envie.",
+      input_schema: { type: "object", properties: { texto: { type: "string" } }, required: ["texto"] },
     },
   ] as Anthropic.Beta.BetaTool[]
 ).map((f) => ({ ...f, eager_input_streaming: true }));
@@ -425,6 +431,12 @@ export async function executar(sb: SupabaseClient, nome: string, entrada: unknow
       return {
         conteudo: json({ itens_conferidos: itens.length, avisos: avisos.slice(0, 60), total_de_avisos: avisos.length }),
       };
+    }
+
+    case "enviar_sugestao": {
+      const { error } = await sb.from("sugestoes").insert({ texto: a.texto, origem: "assistente" });
+      if (error) return { conteudo: `Não consegui enviar: ${error.message}`, erro: true };
+      return { conteudo: "Enviado para a equipe.", acao: "Sugestão enviada para a equipe do app" };
     }
 
     case "definir_orcamento": {
