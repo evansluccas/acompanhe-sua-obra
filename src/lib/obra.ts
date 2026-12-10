@@ -42,9 +42,9 @@ export type Item = {
 };
 
 export const STATUS: Record<Status, { rotulo: string; cor: string; fundo: string }> = {
-  nao_fechado: { rotulo: "Não fechado", cor: "text-slate-600", fundo: "bg-slate-100" },
-  fechado: { rotulo: "Fechado, não pago", cor: "text-amber-700", fundo: "bg-amber-100" },
-  pago: { rotulo: "Pago", cor: "text-emerald-700", fundo: "bg-emerald-100" },
+  nao_fechado: { rotulo: "Não fechado", cor: "text-ink/80", fundo: "bg-white ring-1 ring-inset ring-ink/25" },
+  fechado: { rotulo: "Fechado, não pago", cor: "text-tijolo-escuro", fundo: "bg-tijolo-claro" },
+  pago: { rotulo: "Pago", cor: "text-white", fundo: "bg-ink" },
 };
 export const ORDEM_STATUS: Status[] = ["nao_fechado", "fechado", "pago"];
 

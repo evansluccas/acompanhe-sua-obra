@@ -42,28 +42,28 @@ export default function App() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <nav className="flex w-full min-w-0 gap-1 rounded-2xl bg-stone-200 p-1 sm:w-auto sm:flex-1" aria-label="Visões">
+        <nav className="flex w-full min-w-0 gap-1 border-b border-linha sm:w-auto sm:flex-1 sm:gap-6" aria-label="Visões">
           {ABAS.map((a) => (
             <button
               key={a.id}
               onClick={() => setAba(a.id)}
               aria-current={aba === a.id ? "page" : undefined}
-              className={`min-w-0 flex-1 rounded-xl px-1 py-2 text-base font-semibold sm:px-3 sm:text-lg ${aba === a.id ? "bg-white shadow-sm" : "text-stone-600"}`}
+              className={`-mb-px min-w-0 flex-1 border-b-2 px-1 py-3 text-base font-medium sm:flex-none sm:text-lg ${aba === a.id ? "border-ink text-ink" : "border-transparent text-ink/55 hover:text-ink"}`}
             >
               {a.rotulo}
             </button>
           ))}
         </nav>
         {aba !== "assistente" && (
-          <button onClick={novoItem} className="rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white">
+          <button onClick={novoItem} className="bg-ink px-5 py-3 font-medium text-white hover:bg-black">
             + Novo item
           </button>
         )}
       </div>
 
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-base">
-        <Link href="/compras" className="text-emerald-800 underline">📝 Lista de compras</Link>
-        <Link href="/memorial" className="text-emerald-800 underline">📄 Memorial descritivo</Link>
+        <Link href="/compras" className="text-ink underline-offset-4 hover:underline">Lista de compras ↗</Link>
+        <Link href="/memorial" className="text-ink underline-offset-4 hover:underline">Memorial descritivo ↗</Link>
       </div>
 
       {obra.erro && (
@@ -74,7 +74,7 @@ export default function App() {
       )}
 
       {obra.carregando ? (
-        <p className="text-stone-600">Carregando sua obra…</p>
+        <p className="text-ink/70">Carregando sua obra…</p>
       ) : (
         <>
           {aba === "painel" && <Painel obra={obra} abrir={setAberto} />}

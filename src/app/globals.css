@@ -1,9 +1,69 @@
 @import "tailwindcss";
 
+/*
+ * Sistema visual inspirado no da Zivo: tinta quase preta sobre branco, blocos em off-white,
+ * linhas finas, cantos retos, títulos com serifa e um único acento (aqui, cor de tijolo).
+ * Ajustes para o nosso público: texto base maior e mais pesado que o original.
+ */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-newsreader);
+}
+
+@theme {
+  --color-ink: #1a1a1a;
+  --color-papel: #f1f1ea;
+  --color-papel-escuro: #e6e6dc;
+  --color-linha: rgb(26 26 26 / 0.12);
+  --color-tijolo: #c4471d;
+  --color-tijolo-escuro: #8f3011;
+  --color-tijolo-claro: #f7e4da;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-full: 0;
+  --radius: 0;
 }
 
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+h1,
+h2 {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Rótulo pequeno em caixa alta com o quadradinho de acento, como nas seções da Zivo. */
+.sobretitulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(26 26 26 / 0.7);
+}
+.sobretitulo::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--color-tijolo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-tijolo);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--color-ink);
 }

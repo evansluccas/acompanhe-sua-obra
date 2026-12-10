@@ -21,13 +21,13 @@ export default function Sugestao() {
 
   if (!aberto) {
     return (
-      <button onClick={() => { setAberto(true); setEstado("livre"); }} className="text-base text-stone-600 underline">
+      <button onClick={() => { setAberto(true); setEstado("livre"); }} className="text-base text-ink/70 underline">
         💡 Achou um problema ou tem uma ideia? Conte para nós
       </button>
     );
   }
   return (
-    <form onSubmit={enviar} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <form onSubmit={enviar} className="space-y-3 bg-papel p-4">
       <label className="block space-y-2">
         <span className="font-semibold">O que podemos melhorar?</span>
         <textarea
@@ -36,16 +36,16 @@ export default function Sugestao() {
           rows={3}
           maxLength={2000}
           placeholder="Ex.: não achei onde registrar um pagamento parcelado"
-          className="w-full rounded-xl border border-stone-300 px-4 py-3"
+          className="w-full rounded-xl border border-ink/25 px-4 py-3"
         />
       </label>
-      {estado === "ok" && <p className="rounded-xl bg-emerald-50 p-3 text-emerald-900">Recebemos. Obrigado!</p>}
+      {estado === "ok" && <p className="rounded-xl bg-papel p-3 text-ink">Recebemos. Obrigado!</p>}
       {estado === "erro" && <p className="rounded-xl bg-red-50 p-3 text-red-800">Não conseguimos enviar. Tente de novo.</p>}
       <div className="flex gap-2">
-        <button disabled={estado === "enviando" || !texto.trim()} className="rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white disabled:opacity-60">
+        <button disabled={estado === "enviando" || !texto.trim()} className="rounded-xl bg-ink px-5 py-3 font-semibold text-white disabled:opacity-60">
           Enviar
         </button>
-        <button type="button" onClick={() => setAberto(false)} className="rounded-xl border border-stone-300 px-5 py-3">
+        <button type="button" onClick={() => setAberto(false)} className="rounded-xl border border-ink/25 px-5 py-3">
           Fechar
         </button>
       </div>

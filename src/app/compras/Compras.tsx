@@ -45,19 +45,19 @@ export default function Compras() {
     return partes.join("\n");
   }
 
-  if (obra.carregando) return <p className="text-stone-600">Carregando…</p>;
+  if (obra.carregando) return <p className="text-ink/70">Carregando…</p>;
 
   return (
     <div className="space-y-5">
       <div className="print:hidden">
-        <h1 className="text-2xl font-semibold">Lista de compras</h1>
-        <p className="text-stone-600">
+        <h1 className="text-2xl">Lista de compras</h1>
+        <p className="text-ink/70">
           Tudo o que ainda não está pago. Marque o que quer na lista e mande no WhatsApp ou imprima. Depois de
           comprar, toque no item para registrar o pagamento.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 shadow-sm print:hidden">
+      <div className="flex flex-wrap items-center gap-3 bg-papel p-4 print:hidden">
         <p className="flex-1">
           <b>{lista.length}</b> na lista · total estimado <b>{brl(total)}</b>
         </p>
@@ -66,21 +66,21 @@ export default function Compras() {
           target="_blank"
           rel="noopener noreferrer"
           aria-disabled={lista.length === 0}
-          className={`rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white ${lista.length === 0 ? "pointer-events-none opacity-50" : ""}`}
+          className={`rounded-xl bg-ink px-5 py-3 font-semibold text-white ${lista.length === 0 ? "pointer-events-none opacity-50" : ""}`}
         >
           Mandar no WhatsApp
         </a>
-        <button onClick={() => window.print()} disabled={lista.length === 0} className="rounded-xl border border-stone-300 px-5 py-3 font-semibold disabled:opacity-50">
+        <button onClick={() => window.print()} disabled={lista.length === 0} className="rounded-xl border border-ink/25 px-5 py-3 font-semibold disabled:opacity-50">
           Imprimir
         </button>
       </div>
 
-      {pendentes.length === 0 && <p className="rounded-2xl bg-white p-6 text-center shadow-sm">Nada pendente: tudo está pago. 🎉</p>}
+      {pendentes.length === 0 && <p className="bg-papel p-6 text-center">Nada pendente: tudo está pago. 🎉</p>}
 
       {[...grupos].map(([loja, xs]) => (
         <section key={loja} className="space-y-2 print:break-inside-avoid">
-          <h2 className="text-xl font-semibold">{loja}</h2>
-          <ul className="divide-y divide-stone-200 rounded-2xl bg-white shadow-sm print:shadow-none">
+          <h2 className="text-2xl">{loja}</h2>
+          <ul className="divide-y divide-linha bg-papel print:">
             {xs.map((i) => (
               <li key={i.id} className={`flex items-center gap-3 p-3 ${escolhidos.has(i.id) ? "" : "print:hidden"}`}>
                 <input
@@ -92,13 +92,13 @@ export default function Compras() {
                 />
                 <button onClick={() => setAberto(i.id)} className="min-w-0 flex-1 text-left">
                   <span className="block font-medium">{i.nome}</span>
-                  <span className="block text-base text-stone-600">
+                  <span className="block text-base text-ink/70">
                     {qtd(i.quantidade)} {i.unidade} {i.especificacao ? `· ${i.especificacao}` : ""}
                   </span>
                 </button>
                 <span className="shrink-0 text-right">
                   {brl(totalDo(i))}
-                  {i.estimado && <span className="block text-sm text-stone-500">estimado</span>}
+                  {i.estimado && <span className="block text-sm text-ink/60">estimado</span>}
                 </span>
               </li>
             ))}

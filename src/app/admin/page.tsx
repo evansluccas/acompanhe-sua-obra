@@ -9,10 +9,10 @@ export default function Admin() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Administração</h1>
+        <h1 className="text-2xl">Administração</h1>
         <Link href="/" className="underline">Voltar</Link>
       </header>
-      <Suspense fallback={<p className="text-stone-600">Carregando…</p>}>
+      <Suspense fallback={<p className="text-ink/70">Carregando…</p>}>
         <Conteudo />
       </Suspense>
     </main>
@@ -55,12 +55,12 @@ async function Conteudo() {
     <>
       <ConviteGrupo />
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Sugestões e problemas ({(sugestoes ?? []).length})</h2>
-        {(sugestoes ?? []).length === 0 && <p className="text-stone-600">Nenhuma ainda.</p>}
+        <h2 className="text-2xl">Sugestões e problemas ({(sugestoes ?? []).length})</h2>
+        {(sugestoes ?? []).length === 0 && <p className="text-ink/70">Nenhuma ainda.</p>}
         {(sugestoes ?? []).map((s) => (
-          <div key={s.id} className="rounded-2xl bg-white p-4 shadow-sm">
+          <div key={s.id} className="bg-papel p-4">
             <p className="whitespace-pre-wrap">{s.texto}</p>
-            <p className="mt-1 text-base text-stone-500">
+            <p className="mt-1 text-base text-ink/60">
               {nomeDe.get(s.user_id) ?? "Morador"} · {new Date(s.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
               {s.origem === "assistente" ? " · pelo assistente" : ""}
             </p>
@@ -69,20 +69,20 @@ async function Conteudo() {
       </section>
       <NovoConvite />
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Moradores ({(convites ?? []).length})</h2>
+        <h2 className="text-2xl">Moradores ({(convites ?? []).length})</h2>
         {(convites ?? []).map((c) => (
-          <div key={c.id} className="space-y-2 rounded-2xl bg-white p-4 shadow-sm">
+          <div key={c.id} className="space-y-2 bg-papel p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-semibold">
                 {c.nome ?? "Sem nome"}
-                {c.apartamento && <span className="font-normal text-stone-600"> · {c.apartamento}</span>}
+                {c.apartamento && <span className="font-normal text-ink/70"> · {c.apartamento}</span>}
                 {c.celular && (
-                  <span className="font-normal text-stone-600">
+                  <span className="font-normal text-ink/70">
                     {" "}· ({c.celular.slice(2, 4)}) …{c.celular.slice(-4)}
                   </span>
                 )}
               </p>
-              <p className="text-base text-stone-600">
+              <p className="text-base text-ink/70">
                 {situacao(c)} · {c.user_id ? mensagensNoMes.get(c.user_id) ?? 0 : 0} mensagens à IA no mês
               </p>
             </div>

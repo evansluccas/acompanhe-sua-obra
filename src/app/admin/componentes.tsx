@@ -9,9 +9,9 @@ function LinkGerado({ estado }: { estado: EstadoLink }) {
   if (!estado.link) return null;
   const mensagem = `Olá${estado.nome ? `, ${estado.nome}` : ""}! Este é o seu link para o Acompanhe sua obra. No primeiro acesso você cria um PIN de 4 números. Não compartilhe este link: ${estado.link}`;
   return (
-    <div className="space-y-2 rounded-xl bg-emerald-50 p-3">
+    <div className="space-y-2 rounded-xl bg-papel p-3">
       <p className="text-base">Link pessoal (aparece só agora; envie para a pessoa):</p>
-      <p className="break-all rounded-lg bg-white p-2 font-mono text-sm">{estado.link}</p>
+      <p className="break-all rounded-lg bg-papel p-2 font-mono text-sm">{estado.link}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -19,7 +19,7 @@ function LinkGerado({ estado }: { estado: EstadoLink }) {
             navigator.clipboard.writeText(estado.link!);
             setCopiado(true);
           }}
-          className="rounded-lg border border-emerald-700 px-3 py-2 text-emerald-800"
+          className="rounded-lg border border-ink px-3 py-2 text-ink"
         >
           {copiado ? "Copiado!" : "Copiar link"}
         </button>
@@ -27,7 +27,7 @@ function LinkGerado({ estado }: { estado: EstadoLink }) {
           href={`https://wa.me/?text=${encodeURIComponent(mensagem)}`}
           target="_blank"
           rel="noreferrer"
-          className="rounded-lg bg-emerald-700 px-3 py-2 text-white"
+          className="rounded-lg bg-ink px-3 py-2 text-white"
         >
           Enviar pelo WhatsApp
         </a>
@@ -39,13 +39,13 @@ function LinkGerado({ estado }: { estado: EstadoLink }) {
 export function NovoConvite() {
   const [estado, acao, enviando] = useActionState(criarConvite, {});
   return (
-    <form action={acao} className="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
-      <h2 className="text-xl font-semibold">Convidar morador</h2>
+    <form action={acao} className="space-y-3 bg-papel p-5">
+      <h2 className="text-2xl">Convidar morador</h2>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input name="nome" placeholder="Nome" required className="flex-1 rounded-xl border border-stone-300 px-4 py-3" />
-        <input name="apartamento" placeholder="Apto (ex.: 116, bloco 1)" className="rounded-xl border border-stone-300 px-4 py-3 sm:w-56" />
+        <input name="nome" placeholder="Nome" required className="flex-1 rounded-xl border border-ink/25 px-4 py-3" />
+        <input name="apartamento" placeholder="Apto (ex.: 116, bloco 1)" className="rounded-xl border border-ink/25 px-4 py-3 sm:w-56" />
       </div>
-      <button disabled={enviando} className="rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white disabled:opacity-60">
+      <button disabled={enviando} className="rounded-xl bg-ink px-5 py-3 font-semibold text-white disabled:opacity-60">
         {enviando ? "Gerando…" : "Gerar link"}
       </button>
       <LinkGerado estado={estado} />
@@ -59,7 +59,7 @@ export function AcoesConvite({ id }: { id: string }) {
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2 text-base">
         <form action={acao}>
-          <button disabled={enviando} className="rounded-lg border border-stone-300 px-3 py-1">
+          <button disabled={enviando} className="rounded-lg border border-ink/25 px-3 py-1">
             Gerar novo link
           </button>
         </form>
@@ -69,7 +69,7 @@ export function AcoesConvite({ id }: { id: string }) {
             if (!confirm("Apagar o PIN? Depois gere um novo link e mande para a pessoa criar outro PIN. Os dados dela continuam.")) e.preventDefault();
           }}
         >
-          <button className="rounded-lg border border-stone-300 px-3 py-1">Redefinir PIN</button>
+          <button className="rounded-lg border border-ink/25 px-3 py-1">Redefinir PIN</button>
         </form>
       </div>
       <LinkGerado estado={estado} />
@@ -90,9 +90,9 @@ Está em teste: se algo não funcionar ou tiver uma ideia, use o botão "Conte p
 export function ConviteGrupo() {
   const [copiado, setCopiado] = useState(false);
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="text-xl font-semibold">Convite para o grupo do condomínio</h2>
-      <p className="whitespace-pre-wrap rounded-xl bg-stone-100 p-3 text-base">{MENSAGEM_GRUPO}</p>
+    <section className="space-y-3 bg-papel p-4">
+      <h2 className="text-2xl">Convite para o grupo do condomínio</h2>
+      <p className="whitespace-pre-wrap rounded-xl bg-papel p-3 text-base">{MENSAGEM_GRUPO}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -100,7 +100,7 @@ export function ConviteGrupo() {
             navigator.clipboard.writeText(MENSAGEM_GRUPO);
             setCopiado(true);
           }}
-          className="rounded-lg border border-emerald-700 px-3 py-2 text-emerald-800"
+          className="rounded-lg border border-ink px-3 py-2 text-ink"
         >
           {copiado ? "Copiado!" : "Copiar mensagem"}
         </button>
@@ -108,7 +108,7 @@ export function ConviteGrupo() {
           href={`https://wa.me/?text=${encodeURIComponent(MENSAGEM_GRUPO)}`}
           target="_blank"
           rel="noreferrer"
-          className="rounded-lg bg-emerald-700 px-3 py-2 text-white"
+          className="rounded-lg bg-ink px-3 py-2 text-white"
         >
           Abrir no WhatsApp
         </a>

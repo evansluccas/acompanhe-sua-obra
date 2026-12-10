@@ -18,7 +18,7 @@ export function aplicar(itens: Item[], f: Filtro, comStatus = true) {
   );
 }
 
-const sel = "rounded-xl border border-stone-300 bg-white px-3 py-2";
+const sel = "rounded-xl border border-ink/25 bg-white px-3 py-2";
 
 export default function Filtros({
   itens,
@@ -60,7 +60,7 @@ export default function Filtros({
         {ambientes.map((c) => <option key={c}>{c}</option>)}
       </select>
       {ativo && (
-        <button onClick={() => mudar(filtroVazio)} className="px-2 text-stone-600 underline">
+        <button onClick={() => mudar(filtroVazio)} className="px-2 text-ink/70 underline">
           Limpar
         </button>
       )}

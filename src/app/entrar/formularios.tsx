@@ -3,9 +3,9 @@
 import { useActionState, useState } from "react";
 import { criarConta, entrar, type Estado } from "./acoes";
 
-const campo = "w-full rounded-xl border border-stone-300 bg-white px-4 py-4 text-xl";
+const campo = "w-full rounded-xl border border-ink/25 bg-white px-4 py-4 text-xl";
 const botao =
-  "w-full rounded-xl bg-emerald-700 py-4 text-xl font-semibold text-white disabled:opacity-60";
+  "w-full rounded-xl bg-ink py-4 text-xl font-semibold text-white disabled:opacity-60";
 
 function Campo(props: React.InputHTMLAttributes<HTMLInputElement> & { rotulo: string }) {
   const { rotulo, className, ...resto } = props;
@@ -55,7 +55,7 @@ function FormEntrar() {
         {enviando ? "Conferindo…" : "Entrar"}
       </button>
       <Erro estado={estado} />
-      <p className="text-stone-600">Esqueceu o PIN? Peça ao administrador do app para redefinir.</p>
+      <p className="text-ink/70">Esqueceu o PIN? Peça ao administrador do app para redefinir.</p>
     </form>
   );
 }
@@ -67,7 +67,7 @@ function FormCriar() {
       <Campo rotulo="Seu nome" name="nome" autoComplete="name" required />
       <Campo rotulo="Apartamento (opcional)" name="apartamento" placeholder="Ex.: 116, bloco 1" />
       <Campo rotulo="Celular com DDD" {...celular} />
-      <p className="-mt-2 text-base text-stone-600">
+      <p className="-mt-2 text-base text-ink/70">
         O celular serve só para reconhecer você. Não mandamos mensagens.
       </p>
       <Campo rotulo="Crie um PIN de 4 números" name="pin" {...pin} />
@@ -83,10 +83,10 @@ function FormCriar() {
 export default function Formularios() {
   const [aba, setAba] = useState<"entrar" | "criar">("entrar");
   const estilo = (ativa: boolean) =>
-    `flex-1 rounded-xl py-3 text-lg font-semibold ${ativa ? "bg-white shadow-sm" : "text-stone-600"}`;
+    `-mb-px flex-1 border-b-2 py-3 text-lg font-medium ${ativa ? "border-ink text-ink" : "border-transparent text-ink/55"}`;
   return (
     <div className="space-y-6">
-      <div className="flex gap-1 rounded-2xl bg-stone-200 p-1">
+      <div className="flex border-b border-linha">
         <button type="button" onClick={() => setAba("entrar")} className={estilo(aba === "entrar")}>
           Já tenho acesso
         </button>

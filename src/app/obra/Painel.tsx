@@ -20,10 +20,10 @@ import type { Obra } from "./useObra";
 
 function Cartao({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: string; detalhe?: string; destaque?: boolean }) {
   return (
-    <div className={`rounded-2xl p-5 shadow-sm ${destaque ? "bg-emerald-800 text-white" : "bg-white"}`}>
-      <p className={destaque ? "text-emerald-100" : "text-stone-600"}>{rotulo}</p>
-      <p className="text-3xl font-semibold tabular-nums">{valor}</p>
-      {detalhe && <p className={`text-base ${destaque ? "text-emerald-100" : "text-stone-500"}`}>{detalhe}</p>}
+    <div className={`p-5 ${destaque ? "bg-ink text-white" : "bg-papel"}`}>
+      <p className={`sobretitulo ${destaque ? "!text-white/70" : ""}`}>{rotulo}</p>
+      <p className="mt-3 font-serif text-[2rem] leading-tight tabular-nums tracking-tight 2xl:text-4xl">{valor}</p>
+      {detalhe && <p className={`text-base ${destaque ? "text-white/70" : "text-ink/60"}`}>{detalhe}</p>}
     </div>
   );
 }
@@ -31,10 +31,10 @@ function Cartao({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: s
 function Barras({ titulo, linhas }: { titulo: string; linhas: { rotulo: string; pago: number; falta: number }[] }) {
   const max = Math.max(1, ...linhas.map((l) => l.pago + l.falta));
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm">
-      <h3 className="mb-3 text-lg font-semibold">{titulo}</h3>
+    <div className="bg-papel p-5">
+      <h3 className="sobretitulo mb-4">{titulo}</h3>
       {linhas.length === 0 ? (
-        <p className="text-stone-500">Nada ainda.</p>
+        <p className="text-ink/60">Nada ainda.</p>
       ) : (
         <ul className="space-y-3">
           {linhas.map((l) => (
@@ -43,9 +43,9 @@ function Barras({ titulo, linhas }: { titulo: string; linhas: { rotulo: string; 
                 <span className="truncate">{l.rotulo}</span>
                 <span className="font-semibold tabular-nums">{brlCurto(l.pago + l.falta)}</span>
               </div>
-              <div className="flex h-3 overflow-hidden rounded-full bg-stone-100">
-                <span className="bg-emerald-600" style={{ width: `${(l.pago / max) * 100}%` }} />
-                <span className="bg-amber-400" style={{ width: `${(l.falta / max) * 100}%` }} />
+              <div className="flex h-2.5 overflow-hidden bg-white">
+                <span className="bg-ink" style={{ width: `${(l.pago / max) * 100}%` }} />
+                <span className="bg-tijolo" style={{ width: `${(l.falta / max) * 100}%` }} />
               </div>
             </li>
           ))}
@@ -90,9 +90,9 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
 
   if (itens.length === 0) {
     return (
-      <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-        <p className="text-xl font-semibold">Sua obra ainda está vazia</p>
-        <p className="mt-2 text-stone-600">
+      <div className="bg-papel p-6 text-center">
+        <h2 className="text-3xl">Sua obra ainda está vazia</h2>
+        <p className="mt-2 text-ink/70">
           Comece pela aba <b>Itens</b> e cadastre o que vai comprar ou contratar: mão de obra, piso,
           marcenaria… Depois registre cada pagamento.
         </p>
@@ -102,12 +102,12 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
 
   return (
     <div className="space-y-6">
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Cartao destaque rotulo="Custo previsto da obra" valor={brl(total)} detalhe={nItens(itens.length)} />
         <Cartao rotulo="Já pago" valor={brl(pago)} detalhe={total ? `${Math.round((pago / total) * 100)}% do total` : undefined} />
         <Cartao rotulo="Falta pagar" valor={brl(falta)} detalhe={`${brl(fechadoFalta)} já contratados`} />
-        <div className="rounded-2xl bg-white p-5 shadow-sm">
-          <p className="text-stone-600">Orçamento</p>
+        <div className="bg-papel p-5">
+          <p className="sobretitulo">Orçamento</p>
           {editandoOrc ? (
             <form
               onSubmit={(e) => {
@@ -118,18 +118,18 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
               }}
               className="mt-1 flex gap-2"
             >
-              <input name="orc" autoFocus inputMode="decimal" defaultValue={orcamento ?? ""} placeholder="Ex.: 300.000" className="w-full rounded-lg border border-stone-300 px-3 py-2" />
-              <button className="rounded-lg bg-emerald-700 px-3 text-white">OK</button>
+              <input name="orc" autoFocus inputMode="decimal" defaultValue={orcamento ?? ""} placeholder="Ex.: 300.000" className="w-full rounded-lg border border-ink/25 px-3 py-2" />
+              <button className="rounded-lg bg-ink px-3 text-white">OK</button>
             </form>
           ) : orcamento ? (
-            <button onClick={() => setEditandoOrc(true)} className="text-left">
-              <p className="text-3xl font-semibold tabular-nums">{brl(orcamento)}</p>
-              <p className={`text-base ${total > orcamento ? "text-red-700" : "text-stone-500"}`}>
+            <button onClick={() => setEditandoOrc(true)} className="block w-full text-left">
+              <p className="mt-3 font-serif text-[2rem] leading-tight tabular-nums tracking-tight 2xl:text-4xl">{brl(orcamento)}</p>
+              <p className={`text-base ${total > orcamento ? "text-red-700" : "text-ink/60"}`}>
                 {total > orcamento ? `${brl(total - orcamento)} acima` : `${brl(orcamento - total)} de folga`}
               </p>
             </button>
           ) : (
-            <button onClick={() => setEditandoOrc(true)} className="mt-2 text-emerald-800 underline">
+            <button onClick={() => setEditandoOrc(true)} className="mt-3 text-left text-ink underline underline-offset-4">
               Definir quanto pretende gastar
             </button>
           )}
@@ -141,12 +141,12 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
           const doStatus = itens.filter((i) => i.status === s);
           const soma = doStatus.reduce((acc, i) => acc + totalDo(i), 0);
           return (
-            <div key={s} className="rounded-2xl bg-white p-5 shadow-sm">
+            <div key={s} className="bg-papel p-5">
               <span className={`rounded-full px-3 py-1 text-base font-semibold ${STATUS[s].fundo} ${STATUS[s].cor}`}>
                 {STATUS[s].rotulo}
               </span>
-              <p className="mt-3 text-2xl font-semibold tabular-nums">{brl(soma)}</p>
-              <p className="text-base text-stone-500">{nItens(doStatus.length)}</p>
+              <p className="mt-3 font-serif text-3xl tabular-nums tracking-tight">{brl(soma)}</p>
+              <p className="text-base text-ink/60">{nItens(doStatus.length)}</p>
             </div>
           );
         })}
@@ -156,23 +156,23 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
         <Barras titulo="Por categoria" linhas={agrupar((i) => i.categoria || "Sem categoria")} />
         <Barras titulo="Por ambiente" linhas={agrupar((i) => i.ambiente || "Geral")} />
       </section>
-      <p className="-mt-3 flex gap-4 text-base text-stone-600">
-        <span><i className="mr-1 inline-block h-3 w-3 rounded-sm bg-emerald-600" />Pago</span>
-        <span><i className="mr-1 inline-block h-3 w-3 rounded-sm bg-amber-400" />Falta pagar</span>
+      <p className="-mt-3 flex gap-4 text-base text-ink/70">
+        <span><i className="mr-1 inline-block h-3 w-3 bg-ink" />Pago</span>
+        <span><i className="mr-1 inline-block h-3 w-3 bg-tijolo" />Falta pagar</span>
       </p>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="mb-3 text-lg font-semibold">Próximos pagamentos</h3>
+      <section className="bg-papel p-5">
+        <h3 className="sobretitulo mb-3">Próximos pagamentos</h3>
         {proximos.length === 0 ? (
-          <p className="text-stone-500">Nenhum pagamento agendado.</p>
+          <p className="text-ink/60">Nenhum pagamento agendado.</p>
         ) : (
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-linha">
             {proximos.map((p) => (
               <li key={p.id}>
                 <button onClick={() => abrir(p.item_id)} className="flex w-full justify-between gap-3 py-3 text-left">
                   <span>
                     <span className="font-medium">{nomeDo(p.item_id)}</span>
-                    <span className="block text-base text-stone-500">
+                    <span className="block text-base text-ink/60">
                       {dataBR(p.data)}
                       {atrasado(p) && <b className="text-red-700"> · atrasado</b>} · {rotuloMetodo(p.metodo)}
                       {p.observacao ? ` · ${p.observacao}` : ""}

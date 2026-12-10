@@ -3,10 +3,10 @@
 import { useActionState } from "react";
 import { criarPin, entrarComPin, type Estado } from "./acoes";
 
-const campo = "w-full rounded-xl border border-stone-300 bg-white px-4 py-4 text-xl";
+const campo = "w-full rounded-xl border border-ink/25 bg-white px-4 py-4 text-xl";
 const campoPin = `${campo} text-center text-3xl tracking-[0.5em]`;
 const botao =
-  "w-full rounded-xl bg-emerald-700 py-4 text-xl font-semibold text-white disabled:opacity-60";
+  "w-full rounded-xl bg-ink py-4 text-xl font-semibold text-white disabled:opacity-60";
 
 function Erro({ estado }: { estado: Estado }) {
   return estado.erro ? (
@@ -63,13 +63,13 @@ export function FormCriarPin({
           className={campo}
           required
         />
-        <span className="block text-base text-stone-600">
+        <span className="block text-base text-ink/70">
           Com o celular e o PIN você também entra direto pelo site, sem este link.
         </span>
       </label>
       <CampoPin nome="pin" rotulo="Crie um PIN de 4 números" />
       <CampoPin nome="confirmacao" rotulo="Repita o PIN" />
-      <p className="text-stone-600">
+      <p className="text-ink/70">
         Guarde este PIN. Você vai usá-lo para entrar de novo.
       </p>
       <button disabled={enviando} className={botao}>
@@ -89,7 +89,7 @@ export function FormEntrar({ segredo }: { segredo: string }) {
         {enviando ? "Conferindo…" : "Entrar"}
       </button>
       <Erro estado={estado} />
-      <p className="text-stone-600">Esqueceu o PIN? Peça ao administrador para redefinir.</p>
+      <p className="text-ink/70">Esqueceu o PIN? Peça ao administrador para redefinir.</p>
     </form>
   );
 }

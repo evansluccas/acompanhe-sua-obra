@@ -240,16 +240,16 @@ export default function Assistente({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedidoInicial]);
 
-  const botao = "rounded-xl border border-stone-300 px-4 py-3 font-semibold text-stone-700";
+  const botao = "rounded-xl border border-ink/25 px-4 py-3 font-semibold text-ink/80";
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-      <h2 className="text-xl font-semibold">Assistente</h2>
+    <section className="space-y-4 border border-linha p-5">
+      <h2 className="text-3xl">Assistente</h2>
       <div className="space-y-3">
         {mensagens.length === 0 && (
-          <div className="space-y-3 text-stone-600">
+          <div className="space-y-3 text-ink/70">
             {destacarAnexo ? (
-              <p className="rounded-xl bg-emerald-50 p-4 text-lg text-emerald-900">
+              <p className="rounded-xl bg-papel p-4 text-lg text-ink">
                 Toque em <b>📎 Foto ou arquivo</b>, aqui embaixo, e escolha a foto do orçamento, da nota ou o PDF.
                 Eu leio e mostro o que encontrei antes de cadastrar.
               </p>
@@ -262,7 +262,7 @@ export default function Assistente({
             )}
             <div className="flex flex-wrap gap-2">
               {SUGESTOES.map((s) => (
-                <button key={s} onClick={() => enviar(s)} className="rounded-full border border-emerald-700 px-4 py-2 text-left text-emerald-800">
+                <button key={s} onClick={() => enviar(s)} className="rounded-full border border-ink px-4 py-2 text-left text-ink">
                   {s}
                 </button>
               ))}
@@ -278,28 +278,28 @@ export default function Assistente({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={k} src={`data:${a.media_type};base64,${a.dados}`} alt={a.nome} className="h-24 rounded-xl object-cover" />
                   ) : (
-                    <span key={k} className="rounded-xl bg-stone-100 px-3 py-2">📄 {a.nome}</span>
+                    <span key={k} className="rounded-xl bg-papel px-3 py-2">📄 {a.nome}</span>
                   ),
                 )}
               </div>
             )}
-            <p className={`whitespace-pre-wrap rounded-2xl p-4 ${m.role === "user" ? "bg-emerald-50" : "bg-stone-100"}`}>
+            <p className={`whitespace-pre-wrap rounded-2xl p-4 ${m.role === "user" ? "bg-ink text-white" : "bg-papel"}`}>
               {m.content || (m.acoes?.length ? "" : m.buscas?.length ? "Pesquisando…" : "…")}
             </p>
             {m.buscas && m.buscas.length > 0 && (
-              <p className="mt-2 text-base text-stone-500">🔎 {m.buscas.join(" · ")}</p>
+              <p className="mt-2 text-base text-ink/60">🔎 {m.buscas.join(" · ")}</p>
             )}
             {m.acoes && m.acoes.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {m.acoes.map((a, k) => (
-                  <li key={k} className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-base text-emerald-900">
+                  <li key={k} className="border-l-2 border-tijolo bg-white px-3 py-1 text-base text-ink">
                     ✓ {a}
                   </li>
                 ))}
               </ul>
             )}
             {m.role === "assistant" && m.content && temVoz.ouvir && !(respondendo && i === mensagens.length - 1) && (
-              <button onClick={() => ouvir(i, m.content)} className="mt-1 px-2 py-1 text-base text-emerald-800 underline">
+              <button onClick={() => ouvir(i, m.content)} className="mt-1 px-2 py-1 text-base text-ink underline">
                 {falando === i ? "⏹ Parar" : "🔊 Ouvir"}
               </button>
             )}
@@ -311,16 +311,16 @@ export default function Assistente({
       {anexos.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {anexos.map((a, k) => (
-            <span key={k} className="flex items-center gap-2 rounded-xl bg-stone-100 px-3 py-2">
+            <span key={k} className="flex items-center gap-2 rounded-xl bg-papel px-3 py-2">
               {a.tipo === "imagem" ? "🖼️" : "📄"} {a.nome}
-              <button aria-label={`Tirar ${a.nome}`} onClick={() => setAnexos((xs) => xs.filter((_, j) => j !== k))} className="px-1 text-stone-500">
+              <button aria-label={`Tirar ${a.nome}`} onClick={() => setAnexos((xs) => xs.filter((_, j) => j !== k))} className="px-1 text-ink/60">
                 ×
               </button>
             </span>
           ))}
         </div>
       )}
-      {aviso && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-900">{aviso}</p>}
+      {aviso && <p role="alert" className="rounded-xl bg-tijolo-claro p-3 text-tijolo-escuro">{aviso}</p>}
 
       <form
         onSubmit={(e) => {
@@ -341,7 +341,7 @@ export default function Assistente({
           rows={texto.includes("\n") || texto.length > 60 ? 5 : 2}
           placeholder={ouvindo ? "Pode falar…" : "Escreva, fale ou cole aqui"}
           aria-label="Mensagem para o assistente"
-          className="w-full resize-none rounded-xl border border-stone-300 px-4 py-3"
+          className="w-full resize-none rounded-xl border border-ink/25 px-4 py-3"
         />
         <div className="flex flex-wrap gap-2">
           <input
@@ -355,7 +355,7 @@ export default function Assistente({
           <button
             type="button"
             onClick={() => seletor.current?.click()}
-            className={`${botao} ${destacarAnexo && mensagens.length === 0 ? "border-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-600" : ""}`}
+            className={`${botao} ${destacarAnexo && mensagens.length === 0 ? "border-ink bg-papel text-ink ring-2 ring-ink" : ""}`}
           >
             📎 Foto ou arquivo
           </button>
@@ -371,7 +371,7 @@ export default function Assistente({
           )}
           <button
             disabled={respondendo || (!texto.trim() && anexos.length === 0)}
-            className="ml-auto rounded-xl bg-emerald-700 px-6 py-3 font-semibold text-white disabled:opacity-60"
+            className="ml-auto rounded-xl bg-ink px-6 py-3 font-semibold text-white disabled:opacity-60"
           >
             {respondendo ? "…" : "Enviar"}
           </button>
