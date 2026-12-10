@@ -65,7 +65,7 @@ export default function App() {
         </>
       )}
       <div hidden={aba !== "assistente"}>
-        <Assistente />
+        <Assistente aoMudar={obra.recarregar} />
       </div>
 
       {aberto && <ItemDetalhe obra={obra} id={aberto} fechar={() => setAberto(null)} />}

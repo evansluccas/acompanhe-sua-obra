@@ -8,7 +8,6 @@ import {
   brlCurto,
   dataBR,
   faltaDo,
-  hojeISO,
   lerNumero,
   pagoDo,
   rotuloMetodo,
@@ -83,7 +82,6 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
       .slice(0, 8);
   };
 
-  const hoje = hojeISO();
   const proximos = pagamentos
     .filter((p) => !p.realizado)
     .sort(porData)

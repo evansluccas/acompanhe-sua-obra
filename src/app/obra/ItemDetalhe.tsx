@@ -15,13 +15,13 @@ import {
   pagoDo,
   r2,
   rotuloMetodo,
-  somarMeses,
   totalDo,
   type Item,
   type Metodo,
-  type Pagamento,
   atrasado,
+  gerarPagamentos,
   porData,
+  statusAposPagamento,
 } from "@/lib/obra";
 import { SeletorStatus } from "./Tabela";
 import type { Obra } from "./useObra";
@@ -49,34 +49,13 @@ function NovoPagamento({ item, falta, obra, fechar }: { item: Item; falta: numbe
     e.preventDefault();
     if (v <= 0) return setAviso("Digite o valor do pagamento.");
     setSalvando(true);
-    let novos: Omit<Pagamento, "id">[];
-    if (tipo === "parcelado") {
-      const parcela = r2(v / n);
-      novos = Array.from({ length: n }, (_, k) => {
-        const d = somarMeses(data, k);
-        return {
-          item_id: item.id,
-          data: d,
-          valor: k === n - 1 ? r2(v - parcela * (n - 1)) : parcela,
-          metodo,
-          modo: "parcela" as const,
-          parcelas: n,
-          realizado: d <= hoje,
-          observacao: `Parcela ${k + 1}/${n}`,
-        };
-      });
-    } else {
-      novos = [{ item_id: item.id, data, valor: v, metodo, modo: tipo, parcelas: null, realizado: data <= hoje, observacao: null }];
-    }
+    const novos = gerarPagamentos({ itemId: item.id, tipo, valor: v, data, metodo, parcelas: n, hoje });
     const ok = await obra.adicionarPagamentos(novos);
     setSalvando(false);
     if (!ok) return;
 
-    // Ajusta o status: quem paga algo já fechou; quem quitou tudo está pago.
-    const pagos = [...obra.pagamentosDo(item.id), ...novos.map((p) => ({ ...p, id: "" }))];
-    const quitado = totalDo(item) > 0 && pagos.filter((p) => p.realizado).reduce((s, p) => s + p.valor, 0) >= totalDo(item) - 0.01;
-    if (quitado && item.status !== "pago") obra.atualizarItem(item.id, { status: "pago" }, true);
-    else if (!quitado && item.status === "nao_fechado") obra.atualizarItem(item.id, { status: "fechado" }, true);
+    const novo = statusAposPagamento(item, [...obra.pagamentosDo(item.id), ...novos]);
+    if (novo) obra.atualizarItem(item.id, { status: novo }, true);
     fechar();
   }
 
@@ -150,7 +129,6 @@ export default function ItemDetalhe({ obra, id, fechar }: { obra: Obra; id: stri
   const total = totalDo(item);
   const pago = pagoDo(item, pags);
   const falta = faltaDo(item, pags);
-  const hoje = hojeISO();
 
   return (
     <>

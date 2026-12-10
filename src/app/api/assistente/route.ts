@@ -1,6 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { criarClienteAdmin, criarClienteServidor } from "@/lib/supabase/server";
-import { INSTRUCOES, LIMITE_DIARIO_GERAL, LIMITE_DIARIO_MENSAGENS, MODELO } from "@/lib/assistente";
+import { INSTRUCOES, LIMITE_DIARIO_GERAL, LIMITE_DIARIO_MENSAGENS, MAX_VOLTAS, MODELO } from "@/lib/assistente";
+import { FERRAMENTAS, executar, hojeSP } from "@/lib/ferramentas";
+
+export const maxDuration = 300;
 
 type Mensagem = { role: "user" | "assistant"; content: string };
 
@@ -27,7 +30,7 @@ export async function POST(request: Request) {
         m.content.trim().length > 0,
     )
     .slice(-30)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 8000) }));
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 20000) }));
   if (mensagens.length === 0 || mensagens[mensagens.length - 1].role !== "user") {
     return resposta(400, "Escreva uma mensagem.");
   }
@@ -61,41 +64,78 @@ export async function POST(request: Request) {
   const client = new Anthropic(
     workspace ? { defaultHeaders: { "anthropic-workspace-id": workspace } } : {},
   );
-  const stream = client.beta.messages.stream({
-    model: MODELO,
-    max_tokens: 16000,
-    thinking: { type: "adaptive" },
-    output_config: { effort: "low" },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    cache_control: { type: "ephemeral" },
-    system: INSTRUCOES,
-    messages: mensagens,
-  });
-
+  const conversa: Anthropic.Beta.BetaMessageParam[] = mensagens;
   const encoder = new TextEncoder();
   const corpoResposta = new ReadableStream<Uint8Array>({
     async start(controller) {
+      // Uma linha JSON por evento: {texto} pedaço da resposta, {acao} o que foi mudado, {mudou} recarregar telas.
+      const enviar = (x: object) => controller.enqueue(encoder.encode(JSON.stringify(x) + "\n"));
+      const uso = { entrada: 0, saida: 0, modelo: MODELO };
+      let mudou = false;
       try {
-        for await (const evento of stream) {
-          if (evento.type === "content_block_delta" && evento.delta.type === "text_delta") {
-            controller.enqueue(encoder.encode(evento.delta.text));
+        let tentativasJson = 0;
+        for (let volta = 0; volta < MAX_VOLTAS; volta++) {
+          const stream = client.beta.messages.stream({
+            model: MODELO,
+            max_tokens: 16000,
+            thinking: { type: "adaptive" },
+            output_config: { effort: "medium" },
+            betas: ["server-side-fallback-2026-07-01"],
+            fallbacks: "default",
+            cache_control: { type: "ephemeral" },
+            system: `${INSTRUCOES}\n\nHoje é ${hojeSP()}.`,
+            tools: FERRAMENTAS,
+            messages: conversa,
+          });
+          stream.on("text", (t) => enviar({ texto: t }));
+
+          let final: Anthropic.Beta.BetaMessage;
+          try {
+            final = await stream.finalMessage();
+            tentativasJson = 0;
+          } catch (erro) {
+            // Entrada de ferramenta ilegível ou conexão caída no meio: refaz a volta.
+            if (erro instanceof Anthropic.APIError || tentativasJson++ >= 2) throw erro;
+            volta--;
+            continue;
           }
+          uso.modelo = final.model;
+          uso.entrada +=
+            final.usage.input_tokens + (final.usage.cache_read_input_tokens ?? 0) + (final.usage.cache_creation_input_tokens ?? 0);
+          uso.saida += final.usage.output_tokens;
+
+          if (final.stop_reason === "refusal") {
+            enviar({ texto: "\n\nDesculpe, não consigo ajudar com esse pedido." });
+            break;
+          }
+          if (final.stop_reason === "pause_turn") {
+            conversa.push({ role: "assistant", content: final.content });
+            continue;
+          }
+          const pedidos = final.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+          if (pedidos.length === 0) break;
+          if (final.stop_reason === "max_tokens") {
+            enviar({ texto: "\n\nA resposta ficou longa demais. Tente pedir em partes menores." });
+            break;
+          }
+
+          conversa.push({ role: "assistant", content: final.content });
+          const resultados: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+          for (const pedido of pedidos) {
+            let r: Awaited<ReturnType<typeof executar>>;
+            try {
+              r = await executar(supabase, pedido.name, pedido.input);
+            } catch (erro) {
+              console.error("assistente: ferramenta", pedido.name, erro);
+              r = { conteudo: "Falha ao acessar os dados. Tente de novo.", erro: true };
+            }
+            if (r.acao) enviar({ acao: r.acao });
+            if (r.mudou) mudou = true;
+            resultados.push({ type: "tool_result", tool_use_id: pedido.id, content: r.conteudo, ...(r.erro ? { is_error: true } : {}) });
+          }
+          conversa.push({ role: "user", content: resultados });
+          if (volta === MAX_VOLTAS - 1) enviar({ texto: "\n\nParei aqui para não demorar demais. Peça para eu continuar, se precisar." });
         }
-        const final = await stream.finalMessage();
-        if (final.stop_reason === "refusal") {
-          controller.enqueue(encoder.encode("\n\nDesculpe, não consigo ajudar com esse pedido."));
-        }
-        const { error: erroRegistro } = await admin.from("ai_usage").insert({
-          user_id: userId,
-          modelo: final.model,
-          tokens_entrada:
-            final.usage.input_tokens +
-            (final.usage.cache_read_input_tokens ?? 0) +
-            (final.usage.cache_creation_input_tokens ?? 0),
-          tokens_saida: final.usage.output_tokens,
-        });
-        if (erroRegistro) console.error("assistente: falha ao registrar uso", erroRegistro);
       } catch (erro) {
         console.error("assistente", erro);
         const texto =
@@ -104,14 +144,22 @@ export async function POST(request: Request) {
             : erro instanceof Anthropic.APIError && erro.status === 400
               ? "O crédito do assistente acabou neste mês ou houve um problema no pedido. Avise o administrador."
               : "Tive um problema para responder. Tente de novo.";
-        controller.enqueue(encoder.encode(`\n\n${texto}`));
+        enviar({ texto: `\n\n${texto}` });
       } finally {
+        if (mudou) enviar({ mudou: true });
+        const { error: erroRegistro } = await admin.from("ai_usage").insert({
+          user_id: userId,
+          modelo: uso.modelo,
+          tokens_entrada: uso.entrada,
+          tokens_saida: uso.saida,
+        });
+        if (erroRegistro) console.error("assistente: falha ao registrar uso", erroRegistro);
         controller.close();
       }
     },
   });
 
   return new Response(corpoResposta, {
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
   });
 }

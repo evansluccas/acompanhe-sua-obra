@@ -137,3 +137,56 @@ export function somarMeses(iso: string, n: number) {
 }
 
 export const nItens = (n: number) => `${n} ${n === 1 ? "item" : "itens"}`;
+
+export type TipoPagamento = "avista" | "entrada" | "parcelado";
+
+/** Monta os pagamentos de um registro: um só, ou N parcelas mensais a partir de `data`. */
+export function gerarPagamentos(a: {
+  itemId: string;
+  tipo: TipoPagamento;
+  valor: number;
+  data: string | null;
+  metodo: Metodo;
+  parcelas?: number;
+  hoje: string;
+  realizado?: boolean;
+  observacao?: string | null;
+}): Omit<Pagamento, "id">[] {
+  if (a.tipo === "parcelado" && a.data) {
+    const n = Math.max(2, Math.min(48, Math.round(a.parcelas ?? 2)));
+    const parcela = r2(a.valor / n);
+    return Array.from({ length: n }, (_, k) => {
+      const d = somarMeses(a.data!, k);
+      return {
+        item_id: a.itemId,
+        data: d,
+        valor: k === n - 1 ? r2(a.valor - parcela * (n - 1)) : parcela,
+        metodo: a.metodo,
+        modo: "parcela" as const,
+        parcelas: n,
+        realizado: d <= a.hoje,
+        observacao: `Parcela ${k + 1}/${n}`,
+      };
+    });
+  }
+  return [
+    {
+      item_id: a.itemId,
+      data: a.data,
+      valor: r2(a.valor),
+      metodo: a.metodo,
+      modo: a.tipo === "parcelado" ? "parcela" : a.tipo,
+      parcelas: null,
+      realizado: a.realizado ?? (a.data != null && a.data <= a.hoje),
+      observacao: a.observacao ?? null,
+    },
+  ];
+}
+
+/** Depois de registrar pagamento: quem paga algo já fechou; quem quitou tudo está pago. */
+export function statusAposPagamento(item: Item, pags: Pick<Pagamento, "valor" | "realizado">[]): Status | null {
+  const total = totalDo(item);
+  const pago = pags.filter((p) => p.realizado).reduce((s, p) => s + Number(p.valor), 0);
+  if (total > 0 && pago >= total - 0.01) return item.status === "pago" ? null : "pago";
+  return item.status === "nao_fechado" ? "fechado" : null;
+}
