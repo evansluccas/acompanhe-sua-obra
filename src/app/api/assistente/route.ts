@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { criarClienteAdmin, criarClienteServidor } from "@/lib/supabase/server";
-import { INSTRUCOES, LIMITE_DIARIO_MENSAGENS, MODELO } from "@/lib/assistente";
+import { INSTRUCOES, LIMITE_DIARIO_GERAL, LIMITE_DIARIO_MENSAGENS, MODELO } from "@/lib/assistente";
 
 type Mensagem = { role: "user" | "assistant"; content: string };
 
@@ -36,14 +36,21 @@ export async function POST(request: Request) {
   const admin = criarClienteAdmin();
   const inicioDoDia = new Date();
   inicioDoDia.setHours(0, 0, 0, 0);
-  const { count, error: erroContagem } = await admin
-    .from("ai_usage")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("criado_em", inicioDoDia.toISOString());
-  if (erroContagem) {
-    console.error("assistente: falha ao contar uso", erroContagem);
+  const desde = inicioDoDia.toISOString();
+  const [{ count, error: erroContagem }, { count: totalHoje, error: erroTotal }] = await Promise.all([
+    admin
+      .from("ai_usage")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("criado_em", desde),
+    admin.from("ai_usage").select("id", { count: "exact", head: true }).gte("criado_em", desde),
+  ]);
+  if (erroContagem || erroTotal) {
+    console.error("assistente: falha ao contar uso", erroContagem ?? erroTotal);
     return resposta(503, "O assistente está indisponível agora. Tente de novo mais tarde.");
+  }
+  if ((totalHoje ?? 0) >= LIMITE_DIARIO_GERAL) {
+    return resposta(429, "O assistente teve muito uso hoje e está descansando. Volta amanhã.");
   }
   if ((count ?? 0) >= LIMITE_DIARIO_MENSAGENS) {
     return resposta(429, "Você chegou ao limite de mensagens de hoje. Amanhã o assistente volta.");

@@ -3,17 +3,15 @@
 import { redirect } from "next/navigation";
 import { criarClienteAdmin } from "@/lib/supabase/server";
 import {
-  TENTATIVAS_ATE_BLOQUEIO,
-  TENTATIVAS_ATE_PAUSA,
   buscarConvite,
+  conferirPin,
+  criarUsuario,
   entrarComo,
   hashDoPin,
-  pinConfere,
+  pinValido,
 } from "@/lib/convites";
 
 export type Estado = { erro?: string };
-
-const pinValido = (pin: string) => /^\d{4}$/.test(pin);
 
 export async function criarPin(segredo: string, _: Estado, form: FormData): Promise<Estado> {
   const nome = String(form.get("nome") ?? "").trim().slice(0, 80);
@@ -30,13 +28,8 @@ export async function criarPin(segredo: string, _: Estado, form: FormData): Prom
   const admin = criarClienteAdmin();
   let userId = convite.user_id;
   if (!userId) {
-    const { data, error } = await admin.auth.admin.createUser({
-      email: `convite-${convite.id}@acompanhe-sua-obra.vercel.app`,
-      email_confirm: true,
-      user_metadata: { nome },
-    });
-    if (error || !data.user) return { erro: "Não conseguimos criar seu acesso. Tente de novo." };
-    userId = data.user.id;
+    userId = await criarUsuario(convite.id, nome);
+    if (!userId) return { erro: "Não conseguimos criar seu acesso. Tente de novo." };
   }
 
   await admin.from("profiles").upsert({ id: userId, nome, apartamento: convite.apartamento });
@@ -59,37 +52,12 @@ export async function criarPin(segredo: string, _: Estado, form: FormData): Prom
 }
 
 export async function entrarComPin(segredo: string, _: Estado, form: FormData): Promise<Estado> {
-  const pin = String(form.get("pin") ?? "");
   const convite = await buscarConvite(segredo);
   if (!convite || !convite.pin_hash || !convite.user_id) {
     return { erro: "Este link não vale mais. Peça um novo ao administrador." };
   }
-  if (convite.bloqueado_ate && new Date(convite.bloqueado_ate) > new Date()) {
-    return convite.tentativas_erradas >= TENTATIVAS_ATE_BLOQUEIO
-      ? { erro: "Acesso bloqueado por muitas tentativas. Peça ao administrador para liberar." }
-      : { erro: "Muitas tentativas. Espere 15 minutos e tente de novo." };
-  }
-
-  const admin = criarClienteAdmin();
-  if (!pinValido(pin) || !(await pinConfere(pin, convite.pin_hash))) {
-    const tentativas = convite.tentativas_erradas + 1;
-    const bloqueado_ate =
-      tentativas >= TENTATIVAS_ATE_BLOQUEIO
-        ? "9999-12-31T00:00:00Z"
-        : tentativas % TENTATIVAS_ATE_PAUSA === 0
-          ? new Date(Date.now() + 15 * 60 * 1000).toISOString()
-          : null;
-    await admin
-      .from("convites")
-      .update({ tentativas_erradas: tentativas, bloqueado_ate })
-      .eq("id", convite.id);
-    return { erro: "PIN incorreto. Confira e tente de novo." };
-  }
-
-  await admin
-    .from("convites")
-    .update({ tentativas_erradas: 0, bloqueado_ate: null })
-    .eq("id", convite.id);
+  const erro = await conferirPin(convite, String(form.get("pin") ?? ""));
+  if (erro) return { erro };
   await entrarComo(convite.user_id);
   redirect("/");
 }

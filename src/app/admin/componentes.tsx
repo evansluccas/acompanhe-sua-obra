@@ -66,7 +66,7 @@ export function AcoesConvite({ id }: { id: string }) {
         <form
           action={redefinirPin.bind(null, id)}
           onSubmit={(e) => {
-            if (!confirm("Apagar o PIN? A pessoa cria um novo no próximo acesso. Os dados dela continuam.")) e.preventDefault();
+            if (!confirm("Apagar o PIN? Depois gere um novo link e mande para a pessoa criar outro PIN. Os dados dela continuam.")) e.preventDefault();
           }}
         >
           <button className="rounded-lg border border-stone-300 px-3 py-1">Redefinir PIN</button>

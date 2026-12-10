@@ -38,7 +38,7 @@ async function Conteudo() {
   const [{ data: convites }, { data: uso }] = await Promise.all([
     admin
       .from("convites")
-      .select("id, nome, apartamento, user_id, pin_hash, tentativas_erradas, bloqueado_ate, usado_em")
+      .select("id, nome, apartamento, celular, user_id, pin_hash, tentativas_erradas, bloqueado_ate, usado_em")
       .order("criado_em", { ascending: false }),
     admin.from("ai_usage").select("user_id").gte("criado_em", inicioDoMes.toISOString()),
   ]);
@@ -49,13 +49,18 @@ async function Conteudo() {
     <>
       <NovoConvite />
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Moradores</h2>
+        <h2 className="text-xl font-semibold">Moradores ({(convites ?? []).length})</h2>
         {(convites ?? []).map((c) => (
           <div key={c.id} className="space-y-2 rounded-2xl bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-semibold">
                 {c.nome ?? "Sem nome"}
                 {c.apartamento && <span className="font-normal text-stone-600"> · {c.apartamento}</span>}
+                {c.celular && (
+                  <span className="font-normal text-stone-600">
+                    {" "}· ({c.celular.slice(2, 4)}) …{c.celular.slice(-4)}
+                  </span>
+                )}
               </p>
               <p className="text-base text-stone-600">
                 {situacao(c)} · {c.user_id ? mensagensNoMes.get(c.user_id) ?? 0 : 0} mensagens à IA no mês
