@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ORDEM_STATUS, STATUS, brl, pagoDo, totalDo, type Status } from "@/lib/obra";
+import { ORDEM_STATUS, STATUS, brl, pagoDo, totalDo, type Status, nItens } from "@/lib/obra";
 import Filtros, { aplicar, filtroVazio, type Filtro } from "./Filtros";
 import type { Obra } from "./useObra";
 
@@ -42,7 +42,7 @@ export default function Kanban({ obra, abrir }: { obra: Obra; abrir: (id: string
                   {STATUS[s].rotulo}
                 </span>
                 <p className="mt-2 text-2xl font-semibold tabular-nums">{brl(xs.reduce((a, i) => a + totalDo(i), 0))}</p>
-                <p className="text-base text-stone-500">{xs.length} itens</p>
+                <p className="text-base text-stone-500">{nItens(xs.length)}</p>
               </header>
               {xs.map((i) => {
                 const pago = pagoDo(i, pagamentosDo(i.id));

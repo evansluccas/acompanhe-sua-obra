@@ -29,13 +29,13 @@ export default function App() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <nav className="flex flex-1 gap-1 rounded-2xl bg-stone-200 p-1" aria-label="Visões">
+        <nav className="flex w-full min-w-0 gap-1 rounded-2xl bg-stone-200 p-1 sm:w-auto sm:flex-1" aria-label="Visões">
           {ABAS.map((a) => (
             <button
               key={a.id}
               onClick={() => setAba(a.id)}
               aria-current={aba === a.id ? "page" : undefined}
-              className={`flex-1 rounded-xl px-3 py-2 font-semibold ${aba === a.id ? "bg-white shadow-sm" : "text-stone-600"}`}
+              className={`min-w-0 flex-1 rounded-xl px-1 py-2 text-base font-semibold sm:px-3 sm:text-lg ${aba === a.id ? "bg-white shadow-sm" : "text-stone-600"}`}
             >
               {a.rotulo}
             </button>

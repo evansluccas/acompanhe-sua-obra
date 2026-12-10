@@ -13,6 +13,7 @@ import {
   pagoDo,
   rotuloMetodo,
   totalDo,
+  nItens,
 } from "@/lib/obra";
 import type { Obra } from "./useObra";
 
@@ -102,7 +103,7 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
   return (
     <div className="space-y-6">
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Cartao destaque rotulo="Custo previsto da obra" valor={brl(total)} detalhe={`${itens.length} itens`} />
+        <Cartao destaque rotulo="Custo previsto da obra" valor={brl(total)} detalhe={nItens(itens.length)} />
         <Cartao rotulo="Já pago" valor={brl(pago)} detalhe={total ? `${Math.round((pago / total) * 100)}% do total` : undefined} />
         <Cartao rotulo="Falta pagar" valor={brl(falta)} detalhe={`${brl(fechadoFalta)} já contratados`} />
         <div className="rounded-2xl bg-white p-5 shadow-sm">
@@ -145,7 +146,7 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
                 {STATUS[s].rotulo}
               </span>
               <p className="mt-3 text-2xl font-semibold tabular-nums">{brl(soma)}</p>
-              <p className="text-base text-stone-500">{doStatus.length} itens</p>
+              <p className="text-base text-stone-500">{nItens(doStatus.length)}</p>
             </div>
           );
         })}

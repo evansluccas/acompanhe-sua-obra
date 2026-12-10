@@ -130,3 +130,5 @@ export function somarMeses(iso: string, n: number) {
   alvo.setDate(Math.min(d, ultimo));
   return `${alvo.getFullYear()}-${String(alvo.getMonth() + 1).padStart(2, "0")}-${String(alvo.getDate()).padStart(2, "0")}`;
 }
+
+export const nItens = (n: number) => `${n} ${n === 1 ? "item" : "itens"}`;

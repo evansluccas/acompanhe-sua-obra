@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ORDEM_STATUS, STATUS, brl, faltaDo, pagoDo, qtd, totalDo, type Status } from "@/lib/obra";
+import { ORDEM_STATUS, STATUS, brl, faltaDo, pagoDo, qtd, totalDo, type Status, nItens } from "@/lib/obra";
 import Filtros, { aplicar, filtroVazio, type Filtro } from "./Filtros";
 import type { Obra } from "./useObra";
 
@@ -40,7 +40,7 @@ export default function Tabela({ obra, abrir }: { obra: Obra; abrir: (id: string
     <div className="space-y-4">
       <Filtros itens={itens} filtro={filtro} mudar={setFiltro} />
       <p className="flex flex-wrap gap-x-6 text-base text-stone-600">
-        <span>{visiveis.length} itens</span>
+        <span>{nItens(visiveis.length)}</span>
         <span>Total <b className="text-stone-900">{brl(total)}</b></span>
         <span>Pago <b className="text-stone-900">{brl(pago)}</b></span>
         <span>Falta <b className="text-stone-900">{brl(Math.max(0, total - pago))}</b></span>
