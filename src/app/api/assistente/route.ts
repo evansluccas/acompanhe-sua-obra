@@ -36,11 +36,15 @@ export async function POST(request: Request) {
   const admin = criarClienteAdmin();
   const inicioDoDia = new Date();
   inicioDoDia.setHours(0, 0, 0, 0);
-  const { count } = await admin
+  const { count, error: erroContagem } = await admin
     .from("ai_usage")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
     .gte("criado_em", inicioDoDia.toISOString());
+  if (erroContagem) {
+    console.error("assistente: falha ao contar uso", erroContagem);
+    return resposta(503, "O assistente está indisponível agora. Tente de novo mais tarde.");
+  }
   if ((count ?? 0) >= LIMITE_DIARIO_MENSAGENS) {
     return resposta(429, "Você chegou ao limite de mensagens de hoje. Amanhã o assistente volta.");
   }
@@ -75,7 +79,7 @@ export async function POST(request: Request) {
         if (final.stop_reason === "refusal") {
           controller.enqueue(encoder.encode("\n\nDesculpe, não consigo ajudar com esse pedido."));
         }
-        await admin.from("ai_usage").insert({
+        const { error: erroRegistro } = await admin.from("ai_usage").insert({
           user_id: userId,
           modelo: final.model,
           tokens_entrada:
@@ -84,6 +88,7 @@ export async function POST(request: Request) {
             (final.usage.cache_creation_input_tokens ?? 0),
           tokens_saida: final.usage.output_tokens,
         });
+        if (erroRegistro) console.error("assistente: falha ao registrar uso", erroRegistro);
       } catch (erro) {
         console.error("assistente", erro);
         const texto =
