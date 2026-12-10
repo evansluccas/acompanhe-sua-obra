@@ -20,6 +20,8 @@ import {
   type Item,
   type Metodo,
   type Pagamento,
+  atrasado,
+  porData,
 } from "@/lib/obra";
 import { SeletorStatus } from "./Tabela";
 import type { Obra } from "./useObra";
@@ -143,7 +145,7 @@ export default function ItemDetalhe({ obra, id, fechar }: { obra: Obra; id: stri
   const [confirmarApagar, setConfirmarApagar] = useState(false);
   if (!item) return null;
 
-  const pags = obra.pagamentosDo(item.id).sort((a, b) => a.data.localeCompare(b.data));
+  const pags = obra.pagamentosDo(item.id).sort(porData);
   const muda = (m: Partial<Item>) => obra.atualizarItem(item.id, m);
   const total = totalDo(item);
   const pago = pagoDo(item, pags);
@@ -197,7 +199,7 @@ export default function ItemDetalhe({ obra, id, fechar }: { obra: Obra; id: stri
                         {dataBR(p.data)} · {rotuloMetodo(p.metodo)}
                         {p.modo === "entrada" && " · entrada"}
                         {p.observacao && ` · ${p.observacao}`}
-                        {!p.realizado && (p.data < hoje ? " · atrasado" : " · a pagar")}
+                        {!p.realizado && (atrasado(p) ? " · atrasado" : " · a pagar")}
                       </p>
                     </div>
                     <button

@@ -16,7 +16,7 @@ export type Modo = "avista" | "entrada" | "parcelado" | "parcela";
 export type Pagamento = {
   id: string;
   item_id: string;
-  data: string; // AAAA-MM-DD
+  data: string | null; // AAAA-MM-DD; sem data = ainda não marcado
   valor: number;
   metodo: Metodo;
   modo: Modo;
@@ -118,7 +118,12 @@ export const hojeISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-export const dataBR = (iso: string) => {
+export const porData = (a: { data: string | null }, b: { data: string | null }) =>
+  (a.data ?? "9999").localeCompare(b.data ?? "9999");
+export const atrasado = (p: { data: string | null; realizado: boolean }) =>
+  !p.realizado && p.data != null && p.data < hojeISO();
+export const dataBR = (iso: string | null) => {
+  if (!iso) return "Sem data";
   const [a, m, d] = iso.split("-");
   return `${d}/${m}/${a}`;
 };

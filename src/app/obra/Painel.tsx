@@ -14,6 +14,8 @@ import {
   rotuloMetodo,
   totalDo,
   nItens,
+  atrasado,
+  porData,
 } from "@/lib/obra";
 import type { Obra } from "./useObra";
 
@@ -84,7 +86,7 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
   const hoje = hojeISO();
   const proximos = pagamentos
     .filter((p) => !p.realizado)
-    .sort((a, b) => a.data.localeCompare(b.data))
+    .sort(porData)
     .slice(0, 6);
   const nomeDo = (id: string) => itens.find((i) => i.id === id)?.nome ?? "";
 
@@ -174,7 +176,7 @@ export default function Painel({ obra, abrir }: { obra: Obra; abrir: (id: string
                     <span className="font-medium">{nomeDo(p.item_id)}</span>
                     <span className="block text-base text-stone-500">
                       {dataBR(p.data)}
-                      {p.data < hoje && <b className="text-red-700"> · atrasado</b>} · {rotuloMetodo(p.metodo)}
+                      {atrasado(p) && <b className="text-red-700"> · atrasado</b>} · {rotuloMetodo(p.metodo)}
                       {p.observacao ? ` · ${p.observacao}` : ""}
                     </span>
                   </span>
