@@ -7,7 +7,7 @@ const args = process.argv.slice(2);
 const admin = args.includes("--admin");
 const iSite = args.indexOf("--site");
 const site = iSite >= 0 ? args[iSite + 1] : "https://acompanhe-sua-obra.vercel.app";
-const [nome, apartamento] = args.filter((a, i) => !a.startsWith("--") && i !== iSite + 1);
+const [nome, apartamento] = args.filter((a, i) => !a.startsWith("--") && (iSite < 0 || i !== iSite + 1));
 if (!nome) {
   console.error('Uso: node --env-file=.env.local scripts/convite.mjs "Nome" "Apto" [--admin]');
   process.exit(1);
