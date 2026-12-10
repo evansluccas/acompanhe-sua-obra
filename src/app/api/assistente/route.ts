@@ -5,7 +5,31 @@ import { FERRAMENTAS, executar, hojeSP } from "@/lib/ferramentas";
 
 export const maxDuration = 300;
 
-type Mensagem = { role: "user" | "assistant"; content: string };
+type Anexo = { tipo: "imagem" | "pdf"; media_type: string; dados: string; nome?: string };
+type Mensagem = { role: "user" | "assistant"; content: string; anexos?: Anexo[] };
+
+const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+const MAX_ANEXOS = 4;
+const MAX_BASE64 = 4.4 * 1024 * 1024;
+
+/** Só a mensagem nova pode trazer arquivos; viram blocos de imagem ou documento antes do texto. */
+function blocosDosAnexos(anexos: unknown): Anthropic.Beta.BetaContentBlockParam[] | null {
+  if (!Array.isArray(anexos) || anexos.length === 0) return [];
+  if (anexos.length > MAX_ANEXOS) return null;
+  let total = 0;
+  const blocos: Anthropic.Beta.BetaContentBlockParam[] = [];
+  for (const a of anexos as Anexo[]) {
+    if (typeof a?.dados !== "string" || !/^[A-Za-z0-9+/=]+$/.test(a.dados)) return null;
+    total += a.dados.length;
+    if (total > MAX_BASE64) return null;
+    if (a.tipo === "imagem" && (TIPOS_IMAGEM as readonly string[]).includes(a.media_type)) {
+      blocos.push({ type: "image", source: { type: "base64", media_type: a.media_type as (typeof TIPOS_IMAGEM)[number], data: a.dados } });
+    } else if (a.tipo === "pdf" && a.media_type === "application/pdf") {
+      blocos.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: a.dados } });
+    } else return null;
+  }
+  return blocos;
+}
 
 function resposta(status: number, mensagem: string) {
   return Response.json({ erro: mensagem }, { status });
@@ -34,6 +58,8 @@ export async function POST(request: Request) {
   if (mensagens.length === 0 || mensagens[mensagens.length - 1].role !== "user") {
     return resposta(400, "Escreva uma mensagem.");
   }
+  const anexos = blocosDosAnexos(corpo?.mensagens?.at(-1)?.anexos);
+  if (anexos === null) return resposta(400, "Não consegui receber os arquivos. Mande foto ou PDF, até 4 por vez.");
 
   // Limite diário por pessoa, para o crédito mensal render para todos.
   const admin = criarClienteAdmin();
@@ -65,6 +91,10 @@ export async function POST(request: Request) {
     workspace ? { defaultHeaders: { "anthropic-workspace-id": workspace } } : {},
   );
   const conversa: Anthropic.Beta.BetaMessageParam[] = mensagens;
+  if (anexos.length) {
+    const ultima = conversa[conversa.length - 1];
+    conversa[conversa.length - 1] = { role: "user", content: [...anexos, { type: "text", text: ultima.content as string }] };
+  }
   const encoder = new TextEncoder();
   const corpoResposta = new ReadableStream<Uint8Array>({
     async start(controller) {

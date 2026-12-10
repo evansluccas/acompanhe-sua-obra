@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Assistente from "../assistente";
+import BoasVindas, { type Comeco } from "./BoasVindas";
 import ItemDetalhe from "./ItemDetalhe";
 import Kanban from "./Kanban";
 import Painel from "./Painel";
@@ -20,10 +21,20 @@ export default function App() {
   const obra = useObra();
   const [aba, setAba] = useState<Aba>("painel");
   const [aberto, setAberto] = useState<string | null>(null);
+  const [comeco, setComeco] = useState<Comeco | null>(null);
+
+  function comecar(c: Comeco) {
+    setComeco(c);
+    setAba(c === "manual" ? "itens" : "assistente");
+  }
 
   async function novoItem() {
     const item = await obra.criarItem({});
     if (item) setAberto(item.id);
+  }
+
+  if (obra.perfil && !obra.perfil.onboarding_concluido) {
+    return <BoasVindas obra={obra} comecar={comecar} />;
   }
 
   return (
@@ -65,7 +76,11 @@ export default function App() {
         </>
       )}
       <div hidden={aba !== "assistente"}>
-        <Assistente aoMudar={obra.recarregar} />
+        <Assistente
+          aoMudar={obra.recarregar}
+          destacarAnexo={comeco === "documento"}
+          pedidoInicial={comeco === "conversa" ? "Quero começar a cadastrar minha obra. Me ajude, uma pergunta de cada vez." : null}
+        />
       </div>
 
       {aberto && <ItemDetalhe obra={obra} id={aberto} fechar={() => setAberto(null)} />}

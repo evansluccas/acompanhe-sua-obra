@@ -14,6 +14,7 @@ export function useObra() {
   const [itens, setItens] = useState<Item[]>([]);
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
   const [orcamento, setOrcamento] = useState<number | null>(null);
+  const [perfil, setPerfil] = useState<{ onboarding_concluido: boolean; obra_iniciada: boolean | null } | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -22,7 +23,7 @@ export function useObra() {
     const [i, p, perfil] = await Promise.all([
       supabase.from("items").select(COLS_ITEM).order("ordem").order("criado_em"),
       supabase.from("payments").select(COLS_PAG).order("data"),
-      supabase.from("profiles").select("orcamento").maybeSingle(),
+      supabase.from("profiles").select("orcamento, onboarding_concluido, obra_iniciada").maybeSingle(),
     ]);
     if (i.error || p.error) {
       setErro("Não conseguimos carregar seus dados. Confira a internet e recarregue a página.");
@@ -30,6 +31,7 @@ export function useObra() {
       setItens((i.data ?? []).map((x) => ({ ...x, quantidade: Number(x.quantidade), preco_unitario: Number(x.preco_unitario) })));
       setPagamentos((p.data ?? []).map((x) => ({ ...x, valor: Number(x.valor) })));
       setOrcamento(perfil.data?.orcamento != null ? Number(perfil.data.orcamento) : null);
+      if (perfil.data) setPerfil({ onboarding_concluido: perfil.data.onboarding_concluido, obra_iniciada: perfil.data.obra_iniciada });
       setErro(null);
     }
     setCarregando(false);
@@ -102,6 +104,14 @@ export function useObra() {
     if (error) falhou();
   }
 
+  async function concluirBoasVindas(obraIniciada: boolean | null) {
+    const { data } = await supabase.auth.getClaims();
+    const mudanca = { onboarding_concluido: true, obra_iniciada: obraIniciada, aceite_privacidade_em: new Date().toISOString() };
+    const { error } = await supabase.from("profiles").update(mudanca).eq("id", data?.claims?.sub ?? "");
+    if (error) return falhou();
+    setPerfil({ onboarding_concluido: true, obra_iniciada: obraIniciada });
+  }
+
   const pagamentosDo = useCallback(
     (itemId: string) => pagamentos.filter((p) => p.item_id === itemId),
     [pagamentos],
@@ -112,6 +122,8 @@ export function useObra() {
     itens,
     pagamentos,
     orcamento,
+    perfil,
+    concluirBoasVindas,
     carregando,
     erro,
     setErro,
