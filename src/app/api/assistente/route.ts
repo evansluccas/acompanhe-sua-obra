@@ -45,7 +45,11 @@ export async function POST(request: Request) {
     return resposta(429, "Você chegou ao limite de mensagens de hoje. Amanhã o assistente volta.");
   }
 
-  const client = new Anthropic();
+  // Chaves criadas fora de um workspace do Console exigem o ID do workspace em cada pedido.
+  const workspace = process.env.ANTHROPIC_WORKSPACE_ID;
+  const client = new Anthropic(
+    workspace ? { defaultHeaders: { "anthropic-workspace-id": workspace } } : {},
+  );
   const stream = client.beta.messages.stream({
     model: MODELO,
     max_tokens: 16000,
